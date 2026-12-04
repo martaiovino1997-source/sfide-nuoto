@@ -28,15 +28,16 @@ L'app usa un accesso "anonimo" per riconoscere il telefono. Chi entra nella squa
 
 ## 4. Crea il database
 
-Apri **SQL Editor**. Per ognuno di questi file della cartella `supabase/` fai così: **New query**, incolla tutto il contenuto, **Run**. Rispetta l'ordine:
+Apri **SQL Editor**. Due query, in quest'ordine:
 
-1. `migrations/0001_schema.sql`
-2. `migrations/0002_game.sql`
-3. `migrations/0003_views.sql`
-4. `migrations/0005_levels_bets.sql` (livelli e scommesse; lo `0004` si esegue più avanti, al passo 7)
-5. `seed.sql`: **prima di eseguirlo** sostituisci
+1. **New query** → incolla tutto il contenuto di `supabase/database.sql` → **Run**. Deve comparire "Success. No rows returned". Il file contiene tutto il database (0001, 0002, 0003 e 0005 insieme); se qualcosa va storto non viene salvato niente.
+2. **New query** → incolla il contenuto di `supabase/seed.sql`, ma **prima di eseguirlo** sostituisci
    - `CAMBIAMI-SQUADRA` con il codice da dare ai compagni (es. `DELFINI24`)
    - `CAMBIAMI-ADMIN` con un codice segreto solo tuo (es. una password lunga)
+
+   poi **Run**. Non salvare mai su GitHub la versione con i tuoi codici.
+
+Lo `0004` si esegue più avanti, al passo 7.
 
 Il codice squadra lo potrai cambiare anche dopo, dall'app (Squadra → Area admin).
 
