@@ -22,6 +22,7 @@ vi.mock('../lib/api', () => ({
     photoUrl: vi.fn(async (p: string) => `https://img/${p}`),
   },
 }));
+vi.mock('../lib/push', () => ({ enablePush: vi.fn(async () => 'ok'), pushState: vi.fn(() => 'off') }));
 const m = vi.mocked(api);
 beforeEach(() => vi.clearAllMocks());
 
@@ -105,4 +106,11 @@ test('admin actions', async () => {
   await userEvent.type(screen.getByLabelText('Nuovo codice squadra'), 'SQUALI');
   await userEvent.click(screen.getByRole('button', { name: 'Cambia codice' }));
   expect(m.adminSetTeamCode).toHaveBeenCalledWith('ADMIN', 'SQUALI');
+});
+
+test('team enables notifications', async () => {
+  m.listPlayers.mockResolvedValue([{ id: 'a', nickname: 'Alfa', photo_path: 'x' }]);
+  render(<Team me="a" />);
+  await userEvent.click(await screen.findByRole('button', { name: /Avvisami/ }));
+  expect(await screen.findByText('Notifiche attive ✓')).toBeInTheDocument();
 });

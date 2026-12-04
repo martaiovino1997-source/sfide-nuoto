@@ -1,0 +1,113 @@
+# Sfide Nuoto: come metterla online
+
+Ti servono circa 30–40 minuti, una volta sola. Tutto è gratis.
+Userai due servizi:
+
+- **Supabase** conserva profili, foto, sfide e classifiche, e fa partire l'estrazione a sorpresa.
+- **Netlify** pubblica l'app su un indirizzo web da mandare nel gruppo WhatsApp.
+
+---
+
+## 1. Crea il progetto Supabase
+
+1. Vai su <https://supabase.com>, clicca **Start your project** e registrati (va bene anche con GitHub o Google).
+2. Clicca **New project**:
+   - Nome: `sfide-nuoto`
+   - Password del database: generala e salvala da qualche parte
+   - Regione: **Central EU (Frankfurt)**, o comunque una in Europa
+3. Aspetta un paio di minuti che il progetto sia pronto.
+
+## 2. Attiva l'accesso senza password
+
+**Authentication → Sign In / Providers**: attiva **Allow anonymous sign-ins** e salva.
+L'app usa un accesso "anonimo" per riconoscere il telefono. Chi entra nella squadra lo decide il codice squadra.
+
+## 3. Attiva le estensioni
+
+**Database → Extensions**: cerca e attiva **pg_cron** e **pg_net**.
+
+## 4. Crea il database
+
+Apri **SQL Editor**. Per ognuno di questi file della cartella `supabase/` fai così: **New query**, incolla tutto il contenuto, **Run**. Rispetta l'ordine:
+
+1. `migrations/0001_schema.sql`
+2. `migrations/0002_game.sql`
+3. `migrations/0003_views.sql`
+4. `seed.sql`: **prima di eseguirlo** sostituisci
+   - `CAMBIAMI-SQUADRA` con il codice da dare ai compagni (es. `DELFINI24`)
+   - `CAMBIAMI-ADMIN` con un codice segreto solo tuo (es. una password lunga)
+
+Il codice squadra lo potrai cambiare anche dopo, dall'app (Squadra → Area admin).
+
+## 5. Le chiavi che ti servono
+
+In **Project Settings → API** (o **API Keys**) trovi:
+
+- **Project URL**, tipo `https://abcdefgh.supabase.co`
+- **anon / public key**: si può mettere nell'app senza problemi
+- **service_role / secret key**: è **segreta**, non mandarla a nessuno e non metterla nell'app
+
+## 6. Notifiche push
+
+1. Genera le chiavi delle notifiche. Su un computer con Node.js installato, dalla cartella del progetto:
+   ```bash
+   node scripts/vapid-keys.mjs
+   ```
+   Il comando stampa due valori: un JSON lungo (1) e una stringa corta (2).
+2. **Edge Functions → Secrets**: aggiungi
+   - `VAPID_KEYS_JSON` = il JSON lungo (1)
+   - `VAPID_CONTACT` = `mailto:` seguito dalla tua email (es. `mailto:mario@esempio.it`)
+3. **Edge Functions → Deploy a new function → Via Editor**:
+   - nome: `send-push`
+   - incolla il contenuto di `supabase/functions/send-push/index.ts`
+   - nelle impostazioni della funzione **disattiva "Verify JWT"**: il controllo lo fa già la funzione
+   - **Deploy**
+
+## 7. Accendi l'estrazione automatica
+
+Torna in **SQL Editor** e apri `migrations/0004_platform.sql`. Sostituisci:
+
+- `TUO-PROGETTO` con la parte iniziale del tuo Project URL (es. `abcdefgh`)
+- `LA-TUA-SERVICE-ROLE-KEY` con la service_role / secret key
+
+Poi **Run**. Da questo momento ogni 5 minuti il server controlla se è il momento dell'estrazione. Il momento resta segreto anche a te.
+
+## 8. Pubblica l'app su Netlify
+
+Ti servono tre valori: **Project URL**, **anon key** e la **stringa corta (2)** delle notifiche.
+
+**Strada semplice:** mandali a Claude, che prepara la cartella `dist` già pronta. Poi:
+1. Vai su <https://app.netlify.com/drop> e registrati.
+2. Trascina la cartella `dist` nella pagina.
+3. In **Site configuration → Change site name** scegli un nome, tipo `sfide-nuoto-delfini`.
+
+**Strada da GitHub (gli aggiornamenti futuri diventano automatici):**
+1. Metti questo progetto in un repository GitHub.
+2. Su Netlify: **Add new site → Import an existing project → GitHub** e scegli il repository.
+3. In **Environment variables** aggiungi:
+   - `VITE_SUPABASE_URL` = Project URL
+   - `VITE_SUPABASE_ANON_KEY` = anon key
+   - `VITE_VAPID_PUBLIC_KEY` = stringa corta (2)
+4. **Deploy**.
+
+## 9. Prova e manda il link
+
+1. Apri l'indirizzo Netlify dal tuo telefono, segui le istruzioni per aggiungerla alla Home, entra con il codice e crea il tuo profilo.
+2. Quando almeno 2 compagni sono dentro, puoi provare un'estrazione subito da **Squadra → Area admin → Estrai adesso**. Se lo fai, l'estrazione segreta di questa settimana viene sostituita.
+
+Messaggio pronto per il gruppo:
+
+> 🏊 È arrivata **Sfide Nuoto**! Ogni settimana l'app convoca a sorpresa due di noi per un 50 stile libero.
+> 1. Apri questo link dal telefono: https://TUO-SITO.netlify.app
+> 2. Aggiungila alla schermata Home (l'app ti spiega come)
+> 3. Codice squadra: **DELFINI24**
+> 4. Metti foto e nickname, e attiva le notifiche da "Squadra" 🔔
+
+---
+
+## Domande rapide
+
+- **Un compagno cambia telefono?** Entra con il codice squadra e tocca "Sono già in squadra", poi sceglie il suo profilo.
+- **Uno lascia la squadra?** Squadra → Area admin → Togli. I suoi risultati restano nell'archivio.
+- **Il codice squadra è finito in giro?** Cambialo dall'Area admin. Chi è già dentro resta dentro.
+- **Le notifiche non arrivano su iPhone?** Funzionano solo se l'app è stata aggiunta alla Home e viene aperta dall'icona (iOS 16.4 o successivo).

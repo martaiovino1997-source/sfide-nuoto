@@ -273,3 +273,25 @@ end $$;
 
 grant execute on function respond(uuid, boolean), submit_times(uuid, int, int),
   admin_remove_player(text, uuid), admin_draw_now(text) to authenticated;
+
+-- Iscrizioni alle notifiche push (lette solo dalla Edge Function con la service role).
+create table push_subscriptions (
+  endpoint text primary key,
+  player_id uuid references players(id),
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table push_subscriptions enable row level security;
+revoke all on push_subscriptions from public, anon, authenticated;
+
+create function save_push_subscription(p_endpoint text, p_p256dh text, p_auth text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform require_member();
+  insert into push_subscriptions(endpoint, player_id, p256dh, auth)
+  values (p_endpoint, my_player_id(), p_p256dh, p_auth)
+  on conflict (endpoint) do update set player_id = excluded.player_id, p256dh = excluded.p256dh, auth = excluded.auth;
+end $$;
+
+grant execute on function save_push_subscription(text, text, text) to authenticated;
