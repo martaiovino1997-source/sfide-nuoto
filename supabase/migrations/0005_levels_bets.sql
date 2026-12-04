@@ -62,6 +62,8 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare v_id uuid;
 begin
   perform require_member();
+  -- Un telefono, un profilo: così nessuno crea profili extra per avere bracciate in più.
+  if my_player_id() is not null then raise exception 'Hai già un profilo'; end if;
   begin
     insert into players(nickname, photo_path, level)
     values (clean_nickname(p_nickname), p_photo_path, check_level(p_level)) returning id into v_id;

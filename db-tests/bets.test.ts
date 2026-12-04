@@ -187,3 +187,13 @@ test('bet_board and standings_coins hidden from non members, tables not readable
   await expect(db.as(A.uid).query('select * from coin_ledger')).rejects.toThrow('permission denied');
   await expect(db.as(A.uid).query(`insert into coin_ledger(player_id, amount, reason) values ($1, 1000, 'start')`, [A.id])).rejects.toThrow('permission denied');
 });
+
+test('a phone that already has a profile cannot create another one to farm coins', async () => {
+  const a = await player(db, 'Alfa');
+  await expect(
+    db.as(a.uid).query(`select create_player('Alt', 'x.jpg', 1::smallint)`),
+  ).rejects.toThrow('Hai già un profilo');
+  const n = await db.query(`select count(*)::int as n from players where nickname = 'Alt'`);
+  expect(n.rows[0].n).toBe(0);
+  expect(await coins(a)).toBe(100);
+});
