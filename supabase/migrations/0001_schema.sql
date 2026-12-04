@@ -32,6 +32,8 @@ alter table devices enable row level security;
 revoke all on settings, players, devices from public, anon, authenticated;
 
 -- Supabase concede EXECUTE a tutti sulle nuove funzioni: le togliamo e le ridiamo solo dove serve.
+-- (la prima riga toglie il default globale di Postgres, la seconda quello di Supabase sullo schema public)
+alter default privileges revoke execute on functions from public;
 alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
 
 create function is_member() returns boolean
