@@ -39,7 +39,7 @@ export default function App() {
       )}
       {state.kind === 'join' && <Join onJoined={refresh} />}
       {state.kind === 'profile' && <ProfileSetup onDone={refresh} />}
-      {state.kind === 'app' && <Shell me={state.me} onSignedOut={refresh} />}
+      {state.kind === 'app' && <Shell me={state.me} />}
       {showInstall && (
         <InstallHelp
           platform={platform}
