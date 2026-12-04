@@ -1,0 +1,73 @@
+export type ChallengeStatus = 'pending' | 'confirmed' | 'completed' | 'skipped';
+export type SlotResponse = 'pending' | 'accepted' | 'declined' | 'expired' | 'removed';
+
+export interface Player {
+  id: string;
+  nickname: string;
+  photo_path: string;
+}
+
+export interface FeedRow {
+  id: string;
+  week_start: string; // YYYY-MM-DD
+  status: ChallengeStatus;
+  created_at: string;
+  confirmed_at: string | null;
+  completed_at: string | null;
+  entered_by_nickname: string | null;
+  p1_slot_id: string | null;
+  p1_id: string | null;
+  p1_nickname: string | null;
+  p1_photo: string | null;
+  p1_response: SlotResponse | null;
+  p1_time_cs: number | null;
+  p2_slot_id: string | null;
+  p2_id: string | null;
+  p2_nickname: string | null;
+  p2_photo: string | null;
+  p2_response: SlotResponse | null;
+  p2_time_cs: number | null;
+}
+
+export interface PointsRow {
+  player_id: string;
+  nickname: string;
+  photo_path: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  points: number;
+  best_cs: number | null;
+  rank: number;
+}
+
+export interface FastestRow {
+  player_id: string;
+  nickname: string;
+  photo_path: string;
+  best_cs: number | null;
+  rank: number | null;
+}
+
+export interface Api {
+  ensureSession(): Promise<void>;
+  joinTeam(code: string): Promise<boolean>;
+  isMember(): Promise<boolean>;
+  myPlayerId(): Promise<string | null>;
+  listPlayers(): Promise<Player[]>;
+  createPlayer(nickname: string, photo: Blob): Promise<string>;
+  claimPlayer(id: string): Promise<void>;
+  updateProfile(nickname: string, photo?: Blob): Promise<void>;
+  feed(limit?: number): Promise<FeedRow[]>;
+  respond(challengeId: string, accept: boolean): Promise<void>;
+  submitTimes(challengeId: string, time1: number, time2: number): Promise<void>;
+  standingsPoints(): Promise<PointsRow[]>;
+  standingsFastest(): Promise<FastestRow[]>;
+  photoUrl(path: string): Promise<string>;
+  adminCheck(code: string): Promise<boolean>;
+  adminRemovePlayer(code: string, playerId: string): Promise<void>;
+  adminSetTeamCode(code: string, newCode: string): Promise<void>;
+  adminDrawNow(code: string): Promise<void>;
+  savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
+}
