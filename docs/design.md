@@ -126,7 +126,7 @@ Bozza della Home:
 
 - **Database, archivio foto e funzione dell'estrazione**: Supabase (piano gratuito), perché offre database, archivio file e operazioni programmate in un unico servizio.
 - **Estrazione**: funzione lato server programmata ogni lunedì, così non dipende da nessun telefono.
-- **Frontend**: PWA con React + Vite, servita da un hosting statico gratuito (Netlify o simili).
+- **Frontend**: PWA con React + Vite, servita da un hosting statico gratuito (GitHub Pages).
 - **Sicurezza**: il codice squadra si verifica sul server; i dati si leggono e si scrivono solo dopo averlo superato.
 
 ## Lasciato a chi costruisce

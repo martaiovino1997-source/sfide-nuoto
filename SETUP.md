@@ -4,7 +4,7 @@ Ti servono circa 30–40 minuti, una volta sola. Tutto è gratis.
 Userai due servizi:
 
 - **Supabase** conserva profili, foto, sfide e classifiche, e fa partire l'estrazione a sorpresa.
-- **Netlify** pubblica l'app su un indirizzo web da mandare nel gruppo WhatsApp.
+- **GitHub** conserva il codice e pubblica l'app (GitHub Pages) su un indirizzo web da mandare nel gruppo WhatsApp.
 
 ---
 
@@ -33,7 +33,8 @@ Apri **SQL Editor**. Per ognuno di questi file della cartella `supabase/` fai co
 1. `migrations/0001_schema.sql`
 2. `migrations/0002_game.sql`
 3. `migrations/0003_views.sql`
-4. `seed.sql`: **prima di eseguirlo** sostituisci
+4. `migrations/0005_levels_bets.sql` (livelli e scommesse; lo `0004` si esegue più avanti, al passo 7)
+5. `seed.sql`: **prima di eseguirlo** sostituisci
    - `CAMBIAMI-SQUADRA` con il codice da dare ai compagni (es. `DELFINI24`)
    - `CAMBIAMI-ADMIN` con un codice segreto solo tuo (es. una password lunga)
 
@@ -74,34 +75,30 @@ Torna in **SQL Editor** e apri `migrations/0004_platform.sql`. Sostituisci:
 
 Poi **Run**. Se sbagli qualcosa puoi correggere ed eseguirlo di nuovo. Da questo momento ogni 5 minuti il server controlla se è il momento dell'estrazione. Il momento resta segreto anche a te.
 
-## 8. Pubblica l'app su Netlify
+## 8. Pubblica l'app su GitHub Pages
 
 Ti servono tre valori: **Project URL**, **anon key** e la **stringa corta (2)** delle notifiche.
 
-**Strada semplice:** mandali a Claude, che prepara la cartella `dist` già pronta. Poi:
-1. Vai su <https://app.netlify.com/drop> e registrati.
-2. Trascina la cartella `dist` nella pagina.
-3. In **Site configuration → Change site name** scegli un nome, tipo `sfide-nuoto-delfini`.
-
-**Strada da GitHub (gli aggiornamenti futuri diventano automatici):**
-1. Metti questo progetto in un repository GitHub.
-2. Su Netlify: **Add new site → Import an existing project → GitHub** e scegli il repository.
-3. In **Environment variables** aggiungi:
+1. Su GitHub crea un repository (anche privato va bene se hai GitHub Pro; altrimenti pubblico: dentro c'è solo il codice, nessun dato dei compagni). Nome consigliato: `sfide-nuoto`.
+2. Carica il progetto nel repository (se Claude ha accesso al tuo GitHub lo fa lui).
+3. Nel repository: **Settings → Secrets and variables → Actions → Variables → New repository variable**, e aggiungi:
    - `VITE_SUPABASE_URL` = Project URL
    - `VITE_SUPABASE_ANON_KEY` = anon key
    - `VITE_VAPID_PUBLIC_KEY` = stringa corta (2)
-4. **Deploy**.
+4. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+5. **Actions → Pubblica su GitHub Pages → Run workflow** (poi riparte da solo a ogni aggiornamento del ramo `main`).
+6. Dopo un paio di minuti l'app è su `https://TUO-NOME-GITHUB.github.io/sfide-nuoto/`.
 
 ## 9. Prova e manda il link
 
-1. Apri l'indirizzo Netlify dal tuo telefono, segui le istruzioni per aggiungerla alla Home, entra con il codice e crea il tuo profilo.
+1. Apri l'indirizzo dell'app dal tuo telefono, segui le istruzioni per aggiungerla alla Home, entra con il codice e crea il tuo profilo.
 2. Finché in squadra ci sono meno di 2 compagni l'estrazione aspetta. Quando sono almeno 2, se il momento segreto di questa settimana è già passato, l'estrazione parte entro 5 minuti.
 3. Se vuoi partire subito, usa **Squadra → Area admin → Estrai adesso**: sostituisce l'estrazione segreta di questa settimana (funziona solo se questa settimana non c'è ancora una sfida).
 
 Messaggio pronto per il gruppo:
 
 > 🏊 È arrivata **Sfide Nuoto**! Ogni settimana l'app convoca a sorpresa due di noi per un 50 stile libero.
-> 1. Apri questo link dal telefono: https://TUO-SITO.netlify.app
+> 1. Apri questo link dal telefono: https://TUO-NOME-GITHUB.github.io/sfide-nuoto/
 > 2. Aggiungila alla schermata Home (l'app ti spiega come)
 > 3. Codice squadra: **DELFINI24**
 > 4. Metti foto e nickname, e attiva le notifiche da "Squadra" 🔔
