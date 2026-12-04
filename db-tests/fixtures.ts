@@ -21,9 +21,9 @@ export async function member(db: Db): Promise<string> {
 }
 
 /** A member with a player profile; returns { uid, id }. */
-export async function player(db: Db, nickname: string) {
+export async function player(db: Db, nickname: string, level = 1) {
   const uid = await member(db);
-  const r = await db.as(uid).query('select create_player($1, $2) as id', [nickname, `p/${nickname}.jpg`]);
+  const r = await db.as(uid).query('select create_player($1, $2, $3::smallint) as id', [nickname, `p/${nickname}.jpg`, level]);
   return { uid, id: r.rows[0].id as string };
 }
 

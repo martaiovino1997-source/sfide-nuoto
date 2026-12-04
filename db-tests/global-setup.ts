@@ -8,7 +8,7 @@ import { PORT, TEMPLATE_DB } from './config';
 const BIN = '/usr/lib/postgresql/16/bin';
 const MIGRATIONS = join(__dirname, '..', 'supabase', 'migrations');
 // 0004 uses Supabase-only extensions (storage, pg_cron, pg_net): not applied locally.
-const LOCAL_MIGRATIONS = /^000[1-3]_.*\.sql$/;
+const LOCAL_MIGRATIONS = /^\d{4}_(?!platform).*\.sql$/;
 
 const STUBS = `
 do $$ begin

@@ -36,7 +36,7 @@ test('create and claim', async () => {
 test('nickname is unique ignoring case and spaces', async () => {
   await player(db, 'Squalo');
   const uid = await member(db);
-  await expect(db.as(uid).query(`select create_player(' squalo ', 'x.jpg')`)).rejects.toThrow('Nickname già usato');
+  await expect(db.as(uid).query(`select create_player(' squalo ', 'x.jpg', 1::smallint)`)).rejects.toThrow('Nickname già usato');
 });
 
 test('nickname is stored trimmed', async () => {
@@ -47,16 +47,16 @@ test('nickname is stored trimmed', async () => {
 
 test('nickname length', async () => {
   const uid = await member(db);
-  await expect(db.as(uid).query(`select create_player('A', 'x.jpg')`)).rejects.toThrow(
+  await expect(db.as(uid).query(`select create_player('A', 'x.jpg', 1::smallint)`)).rejects.toThrow(
     'Il nickname deve avere da 2 a 20 caratteri',
   );
-  await expect(db.as(uid).query(`select create_player($1, 'x.jpg')`, ['x'.repeat(21)])).rejects.toThrow(
+  await expect(db.as(uid).query(`select create_player($1, 'x.jpg', 1::smallint)`, ['x'.repeat(21)])).rejects.toThrow(
     'Il nickname deve avere da 2 a 20 caratteri',
   );
 });
 
 test('non-member cannot create', async () => {
-  await expect(db.as(randomUUID()).query(`select create_player('Squalo', 'x.jpg')`)).rejects.toThrow(
+  await expect(db.as(randomUUID()).query(`select create_player('Squalo', 'x.jpg', 1::smallint)`)).rejects.toThrow(
     'Codice squadra richiesto',
   );
 });
