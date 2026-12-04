@@ -138,3 +138,13 @@ button { font: inherit; }
 
 .medal { font-size: 1.3rem; width: 28px; text-align: center; }
 .admin { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+.level { font-size: .8rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.reveal .level { color: var(--white); opacity: .9; }
+.levels { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.levels legend { font-weight: 600; color: var(--deep); margin-bottom: 6px; text-align: left; }
+.level-option { display: flex; align-items: center; gap: 6px; padding: 12px 10px; background: var(--white); border: 2px solid #c9dbef; border-radius: 12px; font-weight: 700; cursor: pointer; }
+.level-option input { position: absolute; opacity: 0; pointer-events: none; }
+.level-option.selected { border-color: var(--deep); background: #e3eefc; }
+.privacy { max-width: 360px; }
+select { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid #c9dbef; background: var(--white); }

@@ -19,14 +19,14 @@ vi.mock('../lib/api', () => ({
     feed: vi.fn(async () => []),
   },
 }));
-vi.mock('../lib/photo', () => ({ cropToSquareJpeg: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })) }));
+vi.mock('../lib/photo', () => ({ photoToCartoon: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })) }));
 
 const m = vi.mocked(api);
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.setItem('installHelpSeen', '1');
   m.ensureSession.mockResolvedValue();
-  m.listPlayers.mockResolvedValue([{ id: 'p1', nickname: 'Squalo', photo_path: 'a.jpg' }]);
+  m.listPlayers.mockResolvedValue([{ id: 'p1', nickname: 'Squalo', photo_path: 'a.jpg', level: 1 }]);
   URL.createObjectURL = vi.fn(() => 'blob:preview');
 });
 
@@ -60,6 +60,8 @@ test('join button needs a photo and a nickname', async () => {
   expect(btn).toBeDisabled();
   await userEvent.upload(screen.getByLabelText(/foto/i), photoFile());
   expect(await screen.findByAltText('Anteprima foto')).toBeInTheDocument();
+  expect(btn).toBeDisabled(); // level still missing
+  await userEvent.click(screen.getByRole('radio', { name: /Intercity/ }));
   expect(btn).toBeEnabled();
 });
 
@@ -69,6 +71,7 @@ test('duplicate nickname error is shown', async () => {
   render(<ProfileSetup onDone={onDone} />);
   await userEvent.type(screen.getByLabelText('Nickname'), 'Squalo');
   await userEvent.upload(screen.getByLabelText(/foto/i), photoFile());
+  await userEvent.click(screen.getByRole('radio', { name: /Regionale/ }));
   await userEvent.click(await screen.findByRole('button', { name: 'Entra in squadra' }));
   expect(await screen.findByText('Nickname già usato')).toBeInTheDocument();
   expect(onDone).not.toHaveBeenCalled();
@@ -91,4 +94,17 @@ test('install help texts', () => {
   unmount();
   render(<InstallHelp platform="android" onClose={vi.fn()} />);
   expect(screen.getByText(/Installa app/)).toBeInTheDocument();
+});
+
+test('profile creation sends the chosen level and shows the privacy note', async () => {
+  m.createPlayer.mockResolvedValue('p9');
+  const onDone = vi.fn();
+  render(<ProfileSetup onDone={onDone} />);
+  expect(screen.getByText(/Usa un soprannome, non il tuo nome e cognome/)).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText('Nickname'), 'Squalo');
+  await userEvent.upload(screen.getByLabelText(/foto/i), photoFile());
+  await userEvent.click(screen.getByRole('radio', { name: /Intercity/ }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Entra in squadra' }));
+  expect(m.createPlayer).toHaveBeenCalledWith('Squalo', expect.any(Blob), 2);
+  expect(onDone).toHaveBeenCalled();
 });

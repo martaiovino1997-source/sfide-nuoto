@@ -15,12 +15,14 @@ export function feedRow(over: Partial<FeedRow> = {}): FeedRow {
     p1_photo: 'a.jpg',
     p1_response: 'pending',
     p1_time_cs: null,
+    p1_level: 1,
     p2_slot_id: 's2',
     p2_id: 'pB',
     p2_nickname: 'Tritone',
     p2_photo: 'b.jpg',
     p2_response: 'pending',
     p2_time_cs: null,
+    p2_level: 1,
     ...over,
   };
 }

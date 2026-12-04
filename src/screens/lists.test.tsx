@@ -28,7 +28,7 @@ const m = vi.mocked(api);
 beforeEach(() => vi.clearAllMocks());
 
 const pts = (rank: number, nickname: string, points: number, wins = 0, draws = 0, losses = 0) => ({
-  player_id: nickname, nickname, photo_path: 'x.jpg', played: wins + draws + losses, wins, draws, losses, points, best_cs: null, rank,
+  player_id: nickname, nickname, photo_path: 'x.jpg', level: 1, played: wins + draws + losses, wins, draws, losses, points, best_cs: null, rank,
 });
 
 test('points standings with medals and V-P-S', async () => {
@@ -48,8 +48,8 @@ test('points standings with medals and V-P-S', async () => {
 test('fastest standings show dash for no time', async () => {
   m.standingsPoints.mockResolvedValue([]);
   m.standingsFastest.mockResolvedValue([
-    { player_id: 'a', nickname: 'Alfa', photo_path: 'x', best_cs: 2800, rank: 1 },
-    { player_id: 'c', nickname: 'Gamma', photo_path: 'x', best_cs: null, rank: null },
+    { player_id: 'a', nickname: 'Alfa', photo_path: 'x', level: 1, best_cs: 2800, rank: 1 },
+    { player_id: 'c', nickname: 'Gamma', photo_path: 'x', level: 1, best_cs: null, rank: null },
   ]);
   render(<Standings me="a" />);
   await userEvent.click(screen.getByRole('tab', { name: 'Più veloci' }));
@@ -75,8 +75,8 @@ test('archive shows statuses', async () => {
 
 test('team shows members and edit for me', async () => {
   m.listPlayers.mockResolvedValue([
-    { id: 'a', nickname: 'Alfa', photo_path: 'x' },
-    { id: 'b', nickname: 'Beta', photo_path: 'y' },
+    { id: 'a', nickname: 'Alfa', photo_path: 'x', level: 1 },
+    { id: 'b', nickname: 'Beta', photo_path: 'y', level: 1 },
   ]);
   render(<Team me="a" />);
   expect(await screen.findByText('Beta')).toBeInTheDocument();
@@ -95,7 +95,7 @@ test('admin with wrong code', async () => {
 
 test('admin actions', async () => {
   m.adminCheck.mockResolvedValue(true);
-  m.listPlayers.mockResolvedValue([{ id: 'b', nickname: 'Beta', photo_path: 'y' }]);
+  m.listPlayers.mockResolvedValue([{ id: 'b', nickname: 'Beta', photo_path: 'y', level: 1 }]);
   render(<Admin onClose={vi.fn()} />);
   await userEvent.type(screen.getByLabelText('Codice admin'), 'ADMIN');
   await userEvent.click(screen.getByRole('button', { name: 'Entra' }));
@@ -110,7 +110,7 @@ test('admin actions', async () => {
 });
 
 test('team enables notifications', async () => {
-  m.listPlayers.mockResolvedValue([{ id: 'a', nickname: 'Alfa', photo_path: 'x' }]);
+  m.listPlayers.mockResolvedValue([{ id: 'a', nickname: 'Alfa', photo_path: 'x', level: 1 }]);
   render(<Team me="a" />);
   await userEvent.click(await screen.findByRole('button', { name: /Avvisami/ }));
   expect(await screen.findByText('Notifiche attive ✓')).toBeInTheDocument();

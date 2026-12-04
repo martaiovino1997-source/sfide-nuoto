@@ -12,7 +12,9 @@ const players: Player[] = ['Squalo', 'Tritone', 'Orca', 'Delfina', 'Murena', 'Ra
   id: `p${i}`,
   nickname: n,
   photo_path: `p${i}`,
+  level: [3, 1, 2, 0, 1, 2, 0][i],
 }));
+const lvl = (id: string) => players.find((p) => p.id === id)!.level;
 const nick = (id: string) => players.find((p) => p.id === id)!.nickname;
 let member = localStorage.getItem('fake.member') === '1';
 let me: string | null = localStorage.getItem('fake.me');
@@ -22,8 +24,8 @@ function row(id: string, week: string, a: string, b: string, status: FeedRow['st
   return {
     id, week_start: week, status, created_at: at, confirmed_at: null, completed_at: status === 'completed' ? at : null,
     entered_by_nickname: status === 'completed' ? 'Orca' : null,
-    p1_slot_id: `${id}a`, p1_id: a, p1_nickname: nick(a), p1_photo: a, p1_response: status === 'pending' ? 'pending' : 'accepted', p1_time_cs: ta,
-    p2_slot_id: `${id}b`, p2_id: b, p2_nickname: nick(b), p2_photo: b, p2_response: status === 'pending' ? 'pending' : 'accepted', p2_time_cs: tb,
+    p1_slot_id: `${id}a`, p1_id: a, p1_nickname: nick(a), p1_photo: a, p1_response: status === 'pending' ? 'pending' : 'accepted', p1_time_cs: ta, p1_level: lvl(a),
+    p2_slot_id: `${id}b`, p2_id: b, p2_nickname: nick(b), p2_photo: b, p2_response: status === 'pending' ? 'pending' : 'accepted', p2_time_cs: tb, p2_level: lvl(b),
   };
 }
 const feed: FeedRow[] = [
@@ -45,9 +47,9 @@ export const fakeApi: Api = {
   isMember: () => delay(member),
   myPlayerId: () => delay(me),
   listPlayers: () => delay([...players]),
-  async createPlayer(nickname) {
+  async createPlayer(nickname, _photo, level) {
     const id = `p${players.length}`;
-    players.push({ id, nickname, photo_path: id });
+    players.push({ id, nickname, photo_path: id, level });
     me = id;
     localStorage.setItem('fake.me', id);
     return delay(id);
@@ -74,7 +76,7 @@ export const fakeApi: Api = {
   standingsPoints: () =>
     delay(
       players.map((p, i) => ({
-        player_id: p.id, nickname: p.nickname, photo_path: p.photo_path,
+        player_id: p.id, nickname: p.nickname, photo_path: p.photo_path, level: p.level,
         played: [2, 0, 1, 1, 0, 1, 0][i] ?? 0, wins: [1, 0, 1, 0, 0, 0, 0][i] ?? 0, draws: 0,
         losses: [1, 0, 0, 1, 0, 1, 0][i] ?? 0, points: [3, 0, 3, 0, 0, 0, 0][i] ?? 0,
         best_cs: [2950, null, 3012, 3088, null, 3105, null][i] ?? null, rank: [1, 4, 1, 4, 4, 4, 4][i] ?? 4,
@@ -83,11 +85,11 @@ export const fakeApi: Api = {
   standingsFastest: () =>
     delay(
       [
-        { player_id: 'p0', nickname: 'Squalo', photo_path: 'p0', best_cs: 2950, rank: 1 },
-        { player_id: 'p2', nickname: 'Orca', photo_path: 'p2', best_cs: 3012, rank: 2 },
-        { player_id: 'p3', nickname: 'Delfina', photo_path: 'p3', best_cs: 3088, rank: 3 },
-        { player_id: 'p5', nickname: 'Razza', photo_path: 'p5', best_cs: 3105, rank: 4 },
-        { player_id: 'p1', nickname: 'Tritone', photo_path: 'p1', best_cs: null, rank: null },
+        { player_id: 'p0', nickname: 'Squalo', photo_path: 'p0', level: 3, best_cs: 2950, rank: 1 },
+        { player_id: 'p2', nickname: 'Orca', photo_path: 'p2', level: 2, best_cs: 3012, rank: 2 },
+        { player_id: 'p3', nickname: 'Delfina', photo_path: 'p3', level: 0, best_cs: 3088, rank: 3 },
+        { player_id: 'p5', nickname: 'Razza', photo_path: 'p5', level: 2, best_cs: 3105, rank: 4 },
+        { player_id: 'p1', nickname: 'Tritone', photo_path: 'p1', level: 1, best_cs: null, rank: null },
       ],
     ),
   async photoUrl(path) {
@@ -98,5 +100,9 @@ export const fakeApi: Api = {
   adminRemovePlayer: () => delay(undefined),
   adminSetTeamCode: () => delay(undefined),
   adminDrawNow: () => delay(undefined),
+  async adminSetLevel(_code, id, level) {
+    const p = players.find((x) => x.id === id);
+    if (p) p.level = level;
+  },
   savePushSubscription: () => delay(undefined),
 };

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type FastestRow, type PointsRow } from '../lib/api';
 import { formatTime } from '../lib/time';
 import Avatar from '../components/Avatar';
+import LevelBadge from '../components/LevelBadge';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const Pos = ({ rank }: { rank: number | null }) =>
@@ -43,7 +44,9 @@ export default function Standings({ me }: { me: string }) {
               <Avatar path={r.photo_path} name={r.nickname} size={44} />
               <div className="grow">
                 <div className="name">{r.nickname}</div>
-                <div className="sub">{`${r.wins}V · ${r.draws}P · ${r.losses}S`}</div>
+                <div className="sub">
+                  <LevelBadge level={r.level} /> · <span>{`${r.wins}V · ${r.draws}P · ${r.losses}S`}</span>
+                </div>
               </div>
               <span className="value">{`${r.points} pt`}</span>
             </li>

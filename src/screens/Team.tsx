@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Player } from '../lib/api';
 import Avatar from '../components/Avatar';
+import LevelBadge from '../components/LevelBadge';
 import { ProfileForm } from './ProfileSetup';
 import Admin from './Admin';
 import { enablePush, pushState, type PushResult } from '../lib/push';
@@ -37,6 +38,7 @@ export default function Team({ me }: { me: string }) {
           <ProfileForm
             initialNickname={mine.nickname}
             requirePhoto={false}
+            chooseLevel={false}
             submitLabel="Salva"
             onSubmit={async (nickname, photo) => {
               await api.updateProfile(nickname, photo ?? undefined);
@@ -80,6 +82,7 @@ export default function Team({ me }: { me: string }) {
           <div key={p.id} className="member">
             <Avatar path={p.photo_path} name={p.nickname} size={80} />
             <span>{p.nickname}</span>
+            <LevelBadge level={p.level} />
           </div>
         ))}
       </div>

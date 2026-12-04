@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Avatar from './Avatar';
+import LevelBadge from './LevelBadge';
 import TimeForm from './TimeForm';
 import { outcome } from '../lib/challenge';
 import { formatTime } from '../lib/time';
@@ -51,6 +52,7 @@ export default function ChallengeCard({
       <div className={`fighter${winner ? ' winner' : ''}`}>
         <Avatar path={photo} name={nick} size={84} />
         <span>{nick}</span>
+        <LevelBadge level={n === 1 ? c.p1_level : c.p2_level} />
         {c.status === 'completed' && time != null && <span className="time">{formatTime(time)}</span>}
         {c.status === 'pending' && responseLabel(resp)}
       </div>

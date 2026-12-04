@@ -37,9 +37,9 @@ export const realApi: Api = {
   isMember: () => rpc<boolean>('is_member'),
   myPlayerId: () => rpc<string | null>('my_player_id'),
   listPlayers: () => select<Player>('players', { column: 'nickname', ascending: true }),
-  async createPlayer(nickname, photo) {
+  async createPlayer(nickname, photo, level) {
     const path = await uploadPhoto(photo);
-    return rpc<string>('create_player', { p_nickname: nickname, p_photo_path: path });
+    return rpc<string>('create_player', { p_nickname: nickname, p_photo_path: path, p_level: level });
   },
   claimPlayer: (id) => rpc('claim_player', { p_player_id: id }),
   async updateProfile(nickname, photo) {
@@ -63,6 +63,7 @@ export const realApi: Api = {
   adminRemovePlayer: (code, id) => rpc('admin_remove_player', { p_admin: code, p_player_id: id }),
   adminSetTeamCode: (code, next) => rpc('admin_set_team_code', { p_admin: code, p_new: next }),
   adminDrawNow: (code) => rpc('admin_draw_now', { p_admin: code }),
+  adminSetLevel: (code, id, level) => rpc('admin_set_level', { p_admin: code, p_player_id: id, p_level: level }),
   async savePushSubscription(sub) {
     await rpc('save_push_subscription', {
       p_endpoint: sub.endpoint,

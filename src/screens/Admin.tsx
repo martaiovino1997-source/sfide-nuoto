@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, type Player } from '../lib/api';
 import Avatar from '../components/Avatar';
+import { LEVELS } from '../lib/levels';
 
 export default function Admin({ onClose }: { onClose: () => void }) {
   const [code, setCode] = useState('');
@@ -84,6 +85,32 @@ export default function Admin({ onClose }: { onClose: () => void }) {
                   </button>
                 ),
               )}
+            </div>
+          </section>
+          <section className="card">
+            <h2>Livelli</h2>
+            <div className="list">
+              {players.map((p) => (
+                <label key={p.id} className="row">
+                  <Avatar path={p.photo_path} name={p.nickname} size={36} />
+                  <span className="grow">{p.nickname}</span>
+                  <select
+                    aria-label={`Livello di ${p.nickname}`}
+                    value={p.level}
+                    onChange={(e) => {
+                      const level = Number(e.target.value);
+                      run(async () => {
+                        await api.adminSetLevel(code, p.id, level);
+                        setPlayers((ps) => ps.map((x) => (x.id === p.id ? { ...x, level } : x)));
+                      }, `Livello di ${p.nickname} aggiornato`);
+                    }}
+                  >
+                    {LEVELS.map((l) => (
+                      <option key={l.id} value={l.id}>{`${l.icon} ${l.name}`}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
             </div>
           </section>
           <section className="card">

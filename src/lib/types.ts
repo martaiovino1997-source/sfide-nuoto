@@ -5,6 +5,7 @@ export interface Player {
   id: string;
   nickname: string;
   photo_path: string;
+  level: number;
 }
 
 export interface FeedRow {
@@ -21,18 +22,21 @@ export interface FeedRow {
   p1_photo: string | null;
   p1_response: SlotResponse | null;
   p1_time_cs: number | null;
+  p1_level: number | null;
   p2_slot_id: string | null;
   p2_id: string | null;
   p2_nickname: string | null;
   p2_photo: string | null;
   p2_response: SlotResponse | null;
   p2_time_cs: number | null;
+  p2_level: number | null;
 }
 
 export interface PointsRow {
   player_id: string;
   nickname: string;
   photo_path: string;
+  level: number;
   played: number;
   wins: number;
   draws: number;
@@ -46,6 +50,7 @@ export interface FastestRow {
   player_id: string;
   nickname: string;
   photo_path: string;
+  level: number;
   best_cs: number | null;
   rank: number | null;
 }
@@ -56,7 +61,7 @@ export interface Api {
   isMember(): Promise<boolean>;
   myPlayerId(): Promise<string | null>;
   listPlayers(): Promise<Player[]>;
-  createPlayer(nickname: string, photo: Blob): Promise<string>;
+  createPlayer(nickname: string, photo: Blob, level: number): Promise<string>;
   claimPlayer(id: string): Promise<void>;
   updateProfile(nickname: string, photo?: Blob): Promise<void>;
   feed(limit?: number): Promise<FeedRow[]>;
@@ -69,5 +74,6 @@ export interface Api {
   adminRemovePlayer(code: string, playerId: string): Promise<void>;
   adminSetTeamCode(code: string, newCode: string): Promise<void>;
   adminDrawNow(code: string): Promise<void>;
+  adminSetLevel(code: string, playerId: string, level: number): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
 }
