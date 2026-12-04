@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { Api, FastestRow, FeedRow, Player, PointsRow } from './types';
+import type { Api, BetRow, CoinsRow, FastestRow, FeedRow, Player, PointsRow } from './types';
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -64,6 +64,14 @@ export const realApi: Api = {
   adminSetTeamCode: (code, next) => rpc('admin_set_team_code', { p_admin: code, p_new: next }),
   adminDrawNow: (code) => rpc('admin_draw_now', { p_admin: code }),
   adminSetLevel: (code, id, level) => rpc('admin_set_level', { p_admin: code, p_player_id: id, p_level: level }),
+  async bets(challengeId) {
+    const { data, error } = await supabase.from('bet_board').select('*').eq('challenge_id', challengeId).order('created_at');
+    if (error) throw new Error(error.message);
+    return data as BetRow[];
+  },
+  placeBet: (id, on, amount) => rpc('place_bet', { p_challenge_id: id, p_on_player: on, p_amount: amount }),
+  myCoins: () => rpc<number>('my_coins'),
+  standingsCoins: () => select<CoinsRow>('standings_coins', { column: 'rank', ascending: true }),
   async savePushSubscription(sub) {
     await rpc('save_push_subscription', {
       p_endpoint: sub.endpoint,

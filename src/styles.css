@@ -148,3 +148,11 @@ button { font: inherit; }
 .level-option.selected { border-color: var(--deep); background: #e3eefc; }
 .privacy { max-width: 360px; }
 select { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid #c9dbef; background: var(--white); }
+
+.bets { margin-top: 14px; }
+.bets h2 { margin: 0; }
+.totals .total { flex: 1; text-align: center; background: var(--foam); border-radius: 12px; padding: 10px 6px; font-weight: 800; color: var(--deep); }
+.bet-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: .95rem; }
+.bet-list li { display: flex; justify-content: space-between; gap: 8px; }
+.state.lost { color: var(--danger); }
+.tabs button { font-size: .85rem; padding: 10px 4px; }

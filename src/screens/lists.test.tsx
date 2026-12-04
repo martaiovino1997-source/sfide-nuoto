@@ -12,6 +12,7 @@ vi.mock('../lib/api', () => ({
   api: {
     standingsPoints: vi.fn(),
     standingsFastest: vi.fn(),
+    standingsCoins: vi.fn(async () => []),
     feed: vi.fn(),
     listPlayers: vi.fn(),
     updateProfile: vi.fn(),

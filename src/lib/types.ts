@@ -55,6 +55,26 @@ export interface FastestRow {
   rank: number | null;
 }
 
+export interface BetRow {
+  challenge_id: string;
+  bettor_id: string;
+  bettor_nickname: string;
+  on_player_id: string;
+  amount: number;
+  status: 'open' | 'won' | 'lost' | 'void' | 'refunded';
+  payout: number | null;
+  created_at: string;
+}
+
+export interface CoinsRow {
+  player_id: string;
+  nickname: string;
+  photo_path: string;
+  level: number;
+  coins: number;
+  rank: number;
+}
+
 export interface Api {
   ensureSession(): Promise<void>;
   joinTeam(code: string): Promise<boolean>;
@@ -76,4 +96,8 @@ export interface Api {
   adminDrawNow(code: string): Promise<void>;
   adminSetLevel(code: string, playerId: string, level: number): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
+  bets(challengeId: string): Promise<BetRow[]>;
+  placeBet(challengeId: string, onPlayerId: string, amount: number): Promise<void>;
+  myCoins(): Promise<number>;
+  standingsCoins(): Promise<CoinsRow[]>;
 }

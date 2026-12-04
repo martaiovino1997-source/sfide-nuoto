@@ -4,6 +4,7 @@ import { currentChallenge, markSeen, unseenSlots } from '../lib/challenge';
 import type { FeedRow } from '../lib/types';
 import ChallengeCard from '../components/ChallengeCard';
 import Reveal from '../components/Reveal';
+import BetPanel from '../components/BetPanel';
 
 export default function Home({ me }: { me: string }) {
   const [current, setCurrent] = useState<FeedRow | null | undefined>(undefined);
@@ -56,6 +57,7 @@ export default function Home({ me }: { me: string }) {
           }}
         />
       )}
+      {current && current.status !== 'skipped' && <BetPanel c={current} me={me} />}
       {current && reveal && (
         <Reveal
           c={current}

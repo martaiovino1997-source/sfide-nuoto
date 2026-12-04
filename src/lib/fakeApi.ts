@@ -1,5 +1,5 @@
 // Dati finti in memoria per provare l'interfaccia senza Supabase (VITE_FAKE_API=1).
-import type { Api, FeedRow, Player } from './types';
+import type { Api, BetRow, FeedRow, Player } from './types';
 
 const COLORS = ['#ef5350', '#ab47bc', '#5c6bc0', '#26a69a', '#ffa726', '#8d6e63', '#29b6f6'];
 const svg = (name: string, i: number) =>
@@ -34,6 +34,12 @@ const feed: FeedRow[] = [
   row('c2', '2026-11-16', 'p4', 'p0', 'skipped', null, null, 15),
   row('c1', '2026-11-09', 'p0', 'p5', 'completed', 2950, 3105, 22),
 ];
+
+const bets: BetRow[] = [
+  { challenge_id: 'c4', bettor_id: 'p2', bettor_nickname: 'Orca', on_player_id: 'p0', amount: 30, status: 'open', payout: null, created_at: new Date().toISOString() },
+  { challenge_id: 'c4', bettor_id: 'p3', bettor_nickname: 'Delfina', on_player_id: 'p1', amount: 15, status: 'open', payout: null, created_at: new Date().toISOString() },
+];
+let coins = 100;
 
 const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 150));
 
@@ -105,4 +111,18 @@ export const fakeApi: Api = {
     if (p) p.level = level;
   },
   savePushSubscription: () => delay(undefined),
+  bets: (id) => delay(bets.filter((b) => b.challenge_id === id)),
+  async placeBet(id, on, amount) {
+    if (amount > coins) throw new Error('Non hai abbastanza bracciate');
+    coins -= amount;
+    bets.push({ challenge_id: id, bettor_id: me!, bettor_nickname: nick(me!), on_player_id: on, amount, status: 'open', payout: null, created_at: new Date().toISOString() });
+  },
+  myCoins: () => delay(coins),
+  standingsCoins: () =>
+    delay(
+      players
+        .map((p, i) => ({ player_id: p.id, nickname: p.nickname, photo_path: p.photo_path, level: p.level, coins: [140, 115, 70, 95, 110, 100, 85][i] ?? 100, rank: 0 }))
+        .sort((a, b) => b.coins - a.coins)
+        .map((r, i) => ({ ...r, rank: i + 1 })),
+    ),
 };
