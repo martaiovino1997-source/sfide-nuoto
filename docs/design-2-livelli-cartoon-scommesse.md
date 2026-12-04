@@ -45,7 +45,7 @@ Il resto si costruisce sull'architettura esistente (logica nel database, app web
 - Livelli: 104, Regionale, Intercity, Freccia Rossa.
 - Il livello serve **sia** per abbinare le sfide **sia** per dare un vantaggio in classifica.
 - Foto cartoonate.
-- Sezione scommesse: dopo l'estrazione tutti possono puntare sugli sfidanti.
+- Sezione scommesse: dopo l'estrazione tutti possono puntare sugli sfidanti; gli sfidanti non puntano.
 - Le scommesse sono un gioco con gettoni finti (proposta accettata: "deve essere tutto un gioco").
 - Proposte accettate con "ok": ordine dei livelli, abbinamento per livelli vicini, bonus +1 per livello di differenza, livello modificabile solo dall'admin, effetto cartoon sul telefono.
 
@@ -79,9 +79,10 @@ Nella creazione del profilo: "Usa un soprannome, non il tuo nome e cognome. La f
 
 ### Scommesse (bracciate 🪙)
 - Ognuno parte con **100 bracciate**. A ogni estrazione settimanale tutti i compagni attivi ricevono **+10** *(valori scelti da Claude)*, così anche chi resta a zero può tornare in gioco.
+- **Chi punta**: tutti i compagni tranne i due sfidanti.
 - **Quando si punta**: dall'uscita della sfida fino all'inserimento dei tempi *(scelta di Claude: semplice. Tecnicamente qualcuno a bordo vasca potrebbe puntare dopo aver visto la gara, prima che vengano scritti i tempi: è un gioco tra amici)*.
 - **Come**: si sceglie uno dei due sfidanti e quante bracciate puntare (da 1 a tutto il saldo). **Una puntata per sfida**, che non si cambia più.
-- **Gli sfidanti** possono puntare solo su sé stessi *(scelta di Claude: così nessuno è tentato di perdere apposta)*.
+- **Gli sfidanti non puntano** sulla propria sfida (decisione dell'utente). Se chi ha già puntato viene estratto come sostituto, la sua puntata gli viene restituita *(scelta di Claude)*.
 - In sfida si vede quanto è stato puntato in totale su ciascuno e chi ha puntato.
 - **Vincite**: chi ha indovinato si riprende la puntata e si divide le bracciate di chi ha sbagliato, in proporzione a quanto ha puntato (arrotondando per difetto; gli avanzi si perdono nella piscina 🌊).
 - **Rimborsi** a tutti in caso di: pareggio, sfida saltata, oppure (solo per chi aveva puntato su di lui) sfidante sostituito.
