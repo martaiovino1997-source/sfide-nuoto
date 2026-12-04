@@ -143,7 +143,7 @@ begin
   update settings set team_code_hash = crypt(upper(btrim(p_new)), gen_salt('bf'));
 end $$;
 
-create policy players_read on players for select to authenticated using (is_member());
+create policy players_read on players for select to authenticated using (active and is_member());
 grant select on players to authenticated;
 
 grant execute on function is_member(), my_player_id(), join_team(text), create_player(text, text),

@@ -106,30 +106,6 @@ begin
   return v_id;
 end $$;
 
-create function tick(p_now timestamptz default now()) returns void
-language plpgsql security definer set search_path = public, extensions as $$
-declare
-  v_week date := week_start_of(p_now);
-  w weeks;
-begin
-  perform pg_advisory_xact_lock(4242);
-
-  select * into w from weeks where week_start = v_week;
-  if not found then
-    insert into weeks(week_start, draw_at) values (v_week, pick_draw_at(v_week, p_now)) returning * into w;
-    if w.draw_at is null then
-      update weeks set drawn = true where week_start = v_week returning * into w;
-    end if;
-  end if;
-
-  if not w.drawn and w.draw_at <= p_now then
-    update challenges set status = 'skipped' where status = 'pending' and week_start < v_week;
-    if (select count(*) from players where active) >= 2 then
-      perform draw_pair(v_week, p_now);
-    end if;
-    update weeks set drawn = true where week_start = v_week;
-  end if;
-end $$;
 
 -- Sostituisce il giocatore dello slot (che viene disattivato). Se non c'è nessuno da estrarre, la sfida salta.
 create function substitute(p_slot_id uuid, p_now timestamptz) returns void
@@ -171,7 +147,7 @@ begin
   end loop;
 end $$;
 
-create or replace function tick(p_now timestamptz default now()) returns void
+create function tick(p_now timestamptz default now()) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_week date := week_start_of(p_now);
@@ -188,11 +164,12 @@ begin
   end if;
 
   if not w.drawn and w.draw_at <= p_now then
-    update challenges set status = 'skipped' where status = 'pending' and week_start < v_week;
+    -- con meno di 2 compagni si aspetta: l'estrazione parte al primo tick in cui sono almeno 2
     if (select count(*) from players where active) >= 2 then
+      update challenges set status = 'skipped' where status = 'pending' and week_start < v_week;
       perform draw_pair(v_week, p_now);
+      update weeks set drawn = true where week_start = v_week;
     end if;
-    update weeks set drawn = true where week_start = v_week;
   end if;
 
   perform expire_invites(p_now);
@@ -263,11 +240,14 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare v_week date := week_start_of(now());
 begin
   perform require_admin(p_admin);
-  if exists (select 1 from weeks where week_start = v_week and drawn) then
+  if exists (select 1 from challenges where week_start = v_week) then
     raise exception 'Estrazione già fatta questa settimana';
   end if;
+  if (select count(*) from players where active) < 2 then
+    raise exception 'Servono almeno 2 compagni in squadra';
+  end if;
   insert into weeks(week_start, draw_at) values (v_week, now())
-  on conflict (week_start) do update set draw_at = now();
+  on conflict (week_start) do update set draw_at = now(), drawn = false;
   perform tick(now());
 end $$;
 

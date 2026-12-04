@@ -90,3 +90,11 @@ test('admin_check', async () => {
   expect((await db.as(u).query(`select admin_check($1) as ok`, [ADMIN])).rows[0].ok).toBe(true);
   expect((await db.as(u).query(`select admin_check('NO') as ok`)).rows[0].ok).toBe(false);
 });
+
+test('removed players are not listed', async () => {
+  const a = await player(db, 'Alfa');
+  const b = await player(db, 'Beta');
+  await db.query('update players set active = false where id = $1', [b.id]);
+  const r = await db.as(a.uid).query('select nickname from players');
+  expect(r.rows.map((x) => x.nickname)).toEqual(['Alfa']);
+});

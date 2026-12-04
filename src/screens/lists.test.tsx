@@ -19,6 +19,7 @@ vi.mock('../lib/api', () => ({
     adminRemovePlayer: vi.fn(async () => {}),
     adminSetTeamCode: vi.fn(async () => {}),
     adminDrawNow: vi.fn(async () => {}),
+    submitTimes: vi.fn(async () => {}),
     photoUrl: vi.fn(async (p: string) => `https://img/${p}`),
   },
 }));
@@ -113,4 +114,23 @@ test('team enables notifications', async () => {
   render(<Team me="a" />);
   await userEvent.click(await screen.findByRole('button', { name: /Avvisami/ }));
   expect(await screen.findByText('Notifiche attive ✓')).toBeInTheDocument();
+});
+
+test('archive lets you enter times for a past confirmed challenge', async () => {
+  m.feed.mockResolvedValue([
+    feedRow({ id: 'new', status: 'pending', week_start: '2026-12-07' }),
+    feedRow({ id: 'old', status: 'confirmed', week_start: '2026-11-30', p1_response: 'accepted', p2_response: 'accepted' }),
+  ]);
+  render(<Archive />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Inserisci tempi' }));
+  await userEvent.type(screen.getByLabelText('Tempo di Squalo'), '31,45');
+  await userEvent.type(screen.getByLabelText('Tempo di Tritone'), '32,10');
+  await userEvent.click(screen.getByRole('button', { name: 'Salva tempi' }));
+  expect(m.submitTimes).toHaveBeenCalledWith('old', 3145, 3210);
+});
+
+test('archive lets you correct an old completed challenge', async () => {
+  m.feed.mockResolvedValue([feedRow({ id: 'old', status: 'completed', p1_time_cs: 3000, p2_time_cs: 3100 })]);
+  render(<Archive />);
+  expect(await screen.findByRole('button', { name: 'Correggi' })).toBeInTheDocument();
 });

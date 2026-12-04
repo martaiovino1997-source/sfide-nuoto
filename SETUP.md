@@ -45,7 +45,8 @@ In **Project Settings → API** (o **API Keys**) trovi:
 
 - **Project URL**, tipo `https://abcdefgh.supabase.co`
 - **anon / public key**: si può mettere nell'app senza problemi
-- **service_role / secret key**: è **segreta**, non mandarla a nessuno e non metterla nell'app
+
+(Non ti serve la service_role / secret key: la funzione delle notifiche la riceve da sola da Supabase.)
 
 ## 6. Notifiche push
 
@@ -53,10 +54,11 @@ In **Project Settings → API** (o **API Keys**) trovi:
    ```bash
    node scripts/vapid-keys.mjs
    ```
-   Il comando stampa due valori: un JSON lungo (1) e una stringa corta (2).
+   Il comando stampa tre valori: un JSON lungo (1), una stringa corta (2) e un secret (3).
 2. **Edge Functions → Secrets**: aggiungi
    - `VAPID_KEYS_JSON` = il JSON lungo (1)
    - `VAPID_CONTACT` = `mailto:` seguito dalla tua email (es. `mailto:mario@esempio.it`)
+   - `PUSH_CRON_SECRET` = il secret (3)
 3. **Edge Functions → Deploy a new function → Via Editor**:
    - nome: `send-push`
    - incolla il contenuto di `supabase/functions/send-push/index.ts`
@@ -68,9 +70,9 @@ In **Project Settings → API** (o **API Keys**) trovi:
 Torna in **SQL Editor** e apri `migrations/0004_platform.sql`. Sostituisci:
 
 - `TUO-PROGETTO` con la parte iniziale del tuo Project URL (es. `abcdefgh`)
-- `LA-TUA-SERVICE-ROLE-KEY` con la service_role / secret key
+- `IL-TUO-PUSH-SECRET` con il secret (3) del passo 6
 
-Poi **Run**. Da questo momento ogni 5 minuti il server controlla se è il momento dell'estrazione. Il momento resta segreto anche a te.
+Poi **Run**. Se sbagli qualcosa puoi correggere ed eseguirlo di nuovo. Da questo momento ogni 5 minuti il server controlla se è il momento dell'estrazione. Il momento resta segreto anche a te.
 
 ## 8. Pubblica l'app su Netlify
 
@@ -93,7 +95,8 @@ Ti servono tre valori: **Project URL**, **anon key** e la **stringa corta (2)** 
 ## 9. Prova e manda il link
 
 1. Apri l'indirizzo Netlify dal tuo telefono, segui le istruzioni per aggiungerla alla Home, entra con il codice e crea il tuo profilo.
-2. Quando almeno 2 compagni sono dentro, puoi provare un'estrazione subito da **Squadra → Area admin → Estrai adesso**. Se lo fai, l'estrazione segreta di questa settimana viene sostituita.
+2. Finché in squadra ci sono meno di 2 compagni l'estrazione aspetta. Quando sono almeno 2, se il momento segreto di questa settimana è già passato, l'estrazione parte entro 5 minuti.
+3. Se vuoi partire subito, usa **Squadra → Area admin → Estrai adesso**: sostituisce l'estrazione segreta di questa settimana (funziona solo se questa settimana non c'è ancora una sfida).
 
 Messaggio pronto per il gruppo:
 

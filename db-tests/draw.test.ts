@@ -107,12 +107,15 @@ test('tick is safe in parallel', async () => {
   expect(await count()).toBe(1);
 });
 
-test('fewer than 2 players', async () => {
+test('fewer than 2 players waits for the second one', async () => {
   await rawPlayers(db, 1);
   await db.query(`insert into weeks(week_start, draw_at) values ('2026-12-07', $1::timestamptz - interval '1 minute')`, [NOW]);
   await db.query('select tick($1)', [NOW]);
   expect(await count()).toBe(0);
-  expect((await db.query('select drawn from weeks')).rows[0].drawn).toBe(true);
+  expect((await db.query('select drawn from weeks')).rows[0].drawn).toBe(false);
+  await rawPlayers(db, 1);
+  await db.query(`select tick($1::timestamptz + interval '5 minutes')`, [NOW]);
+  expect(await count()).toBe(1);
 });
 
 test('rotation favours never drawn', async () => {

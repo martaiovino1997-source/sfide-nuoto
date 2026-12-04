@@ -1,5 +1,6 @@
 // Edge Function: invia le notifiche push in coda nella tabella outbox.
-// Chiamata ogni minuto da pg_cron (vedi 0004_platform.sql). Usa la service role: non è esposta ai client.
+// Chiamata ogni minuto da pg_cron (vedi 0004_platform.sql) con il secret PUSH_CRON_SECRET.
+// Dentro usa la service role (fornita da Supabase alla funzione) per leggere outbox e iscrizioni.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import * as webpush from 'jsr:@negrel/webpush@0.3';
 
@@ -34,7 +35,8 @@ async function server() {
 }
 
 Deno.serve(async (req) => {
-  if (req.headers.get('Authorization') !== `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`) {
+  const secret = Deno.env.get('PUSH_CRON_SECRET');
+  if (!secret || req.headers.get('Authorization') !== `Bearer ${secret}`) {
     return new Response('forbidden', { status: 403 });
   }
   const { data: queue } = await supabase.from('outbox').select('id, kind, payload').is('sent_at', null).order('id').limit(20);

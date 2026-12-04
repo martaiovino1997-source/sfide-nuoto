@@ -155,3 +155,10 @@ test('clients cannot call tick or draw_pair', async () => {
   await expect(db.as(m).query('select tick()')).rejects.toThrow('permission denied');
   await expect(db.as(m).query(`select draw_pair('2026-12-07', now())`)).rejects.toThrow('permission denied');
 });
+
+test('admin_draw_now works when the week was marked drawn without a challenge', async () => {
+  for (let i = 0; i < 3; i++) await player(db, `N${i}`);
+  await db.query(`insert into weeks(week_start, draw_at, drawn) values (week_start_of(now()), null, true)`);
+  await db.as(randomUUID()).query('select admin_draw_now($1)', [ADMIN]);
+  expect(Number((await db.query('select count(*) from challenges')).rows[0].count)).toBe(1);
+});

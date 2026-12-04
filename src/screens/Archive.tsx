@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import TimeForm from '../components/TimeForm';
 import { api, type FeedRow } from '../lib/api';
 import { outcome } from '../lib/challenge';
 import { formatTime } from '../lib/time';
@@ -19,9 +20,11 @@ function result(c: FeedRow) {
 export default function Archive() {
   const [rows, setRows] = useState<FeedRow[] | null>(null);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
+  const load = useCallback(() => api.feed().then(setRows, (e) => setError(e.message)), []);
   useEffect(() => {
-    api.feed().then(setRows, (e) => setError(e.message));
-  }, []);
+    load();
+  }, [load]);
 
   return (
     <main className="screen">
@@ -36,14 +39,33 @@ export default function Archive() {
             return o?.kind === 'win' && o.winner === n ? <b>🏆 {nick}</b> : nick;
           };
           return (
-            <div key={c.id} className="row">
-              <div className="grow">
-                <div className="sub">{weekLabel(c.week_start)}</div>
-                <div className="name">
-                  {name(1)} vs {name(2)}
+            <div key={c.id} className="card" style={{ padding: 12, gap: 8 }}>
+              <div className="row" style={{ padding: 0 }}>
+                <div className="grow">
+                  <div className="sub">{weekLabel(c.week_start)}</div>
+                  <div className="name">
+                    {name(1)} vs {name(2)}
+                  </div>
                 </div>
+                <span className="value">{result(c)}</span>
               </div>
-              <span className="value">{result(c)}</span>
+              {editing === c.id ? (
+                <TimeForm
+                  c={c}
+                  onCancel={() => setEditing(null)}
+                  onSave={async (t1, t2) => {
+                    await api.submitTimes(c.id, t1, t2);
+                    setEditing(null);
+                    await load();
+                  }}
+                />
+              ) : (
+                (c.status === 'confirmed' || c.status === 'completed') && (
+                  <button className="btn link" style={{ padding: 4 }} onClick={() => setEditing(c.id)}>
+                    {c.status === 'confirmed' ? 'Inserisci tempi' : 'Correggi'}
+                  </button>
+                )
+              )}
             </div>
           );
         })}
