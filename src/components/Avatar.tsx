@@ -18,7 +18,6 @@ export default function Avatar({ path, name, size = 56 }: { path: string | null;
     return (
       <span className="avatar avatar-icon" style={{ ...style, fontSize: size * 0.55 }} role="img" aria-label={name}>
         {icon.emoji}
-        <span className="avatar-extra" aria-hidden="true">{icon.extra}</span>
       </span>
     );
   return url ? (

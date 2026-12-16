@@ -54,7 +54,6 @@ export function ProfileForm({
               onChange={() => setIcon(iconPath(i))}
             />
             <span aria-hidden="true">{i.emoji}</span>
-            <span className="avatar-extra" aria-hidden="true">{i.extra}</span>
           </label>
         ))}
       </fieldset>
