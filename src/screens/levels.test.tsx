@@ -15,6 +15,7 @@ vi.mock('../lib/api', () => ({
     adminCheck: vi.fn(async () => true),
     listPlayers: vi.fn(),
     adminSetLevel: vi.fn(async () => {}),
+    updateProfile: vi.fn(async () => {}),
   },
 }));
 vi.mock('../lib/push', () => ({ enablePush: vi.fn(), pushState: vi.fn(() => 'off') }));
@@ -42,12 +43,14 @@ test('challenge card and reveal show levels', () => {
   expect(screen.getByText('🚅 Freccia Rossa')).toBeInTheDocument();
 });
 
-test('team shows levels and no level choice when editing', async () => {
+test('editing my profile shows my level and saves a new one', async () => {
   render(<Team me="a" />);
   expect(await screen.findByText('🚃 104')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Modifica il mio profilo' }));
-  expect(screen.queryByRole('radio', { name: '🚄 Intercity' })).not.toBeInTheDocument();
-  expect(screen.getByText(/Il livello lo cambia l'admin/)).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: '🚃 104' })).toBeChecked();
+  await userEvent.click(screen.getByRole('radio', { name: '🚄 Intercity' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Salva' }));
+  expect(m.updateProfile).toHaveBeenCalledWith('Alfa', undefined, 2);
 });
 
 test('admin changes a level', async () => {

@@ -33,8 +33,8 @@ export const realApi: Api = {
   createPlayer: (nickname, icon, level) =>
     rpc<string>('create_player', { p_nickname: nickname, p_photo_path: icon, p_level: level }),
   claimPlayer: (id) => rpc('claim_player', { p_player_id: id }),
-  async updateProfile(nickname, icon) {
-    await rpc('update_profile', { p_nickname: nickname, p_photo_path: icon ?? null });
+  async updateProfile(nickname, icon, level) {
+    await rpc('update_profile', { p_nickname: nickname, p_photo_path: icon ?? null, p_level: level ?? null });
   },
   feed: (limit) => select<FeedRow>('challenge_feed', { column: 'created_at', ascending: false }, limit),
   respond: (id, accept) => rpc('respond', { p_challenge_id: id, p_accept: accept }),

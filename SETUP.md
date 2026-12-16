@@ -30,7 +30,7 @@ L'app usa un accesso "anonimo" per riconoscere il telefono. Chi entra nella squa
 
 Apri **SQL Editor**. Due query, in quest'ordine:
 
-1. **New query** → incolla tutto il contenuto di `supabase/database.sql` → **Run**. Deve comparire "Success. No rows returned". Il file contiene tutto il database (0001, 0002, 0003 e 0005 insieme); se qualcosa va storto non viene salvato niente.
+1. **New query** → incolla tutto il contenuto di `supabase/database.sql` → **Run**. Deve comparire "Success. No rows returned". Il file contiene tutto il database (0001, 0002, 0003, 0005 e 0006 insieme); se qualcosa va storto non viene salvato niente.
 2. **New query** → incolla il contenuto di `supabase/seed.sql`, ma **prima di eseguirlo** sostituisci
    - `CAMBIAMI-SQUADRA` con il codice da dare ai compagni (es. `DELFINI24`)
    - `CAMBIAMI-ADMIN` con un codice segreto solo tuo (es. una password lunga)

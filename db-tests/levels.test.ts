@@ -28,10 +28,18 @@ test('the old two-argument create_player is gone', async () => {
   await expect(db.as(uid).query(`select create_player('Alfa', 'x.jpg')`)).rejects.toThrow();
 });
 
-test('update_profile does not change the level', async () => {
+test('update_profile keeps the level when none is given', async () => {
   const a = await player(db, 'Alfa', 0);
   await db.as(a.uid).query(`select update_profile('Alfa2', null)`);
   expect(await levelOf(a.id)).toBe(0);
+});
+
+test('a player changes their own level, and only to a valid one', async () => {
+  const a = await player(db, 'Alfa', 0);
+  await db.as(a.uid).query(`select update_profile('Alfa', null, 2::smallint)`);
+  expect(await levelOf(a.id)).toBe(2);
+  await expect(db.as(a.uid).query(`select update_profile('Alfa', null, 7::smallint)`)).rejects.toThrow('Livello non valido');
+  expect(await levelOf(a.id)).toBe(2);
 });
 
 test('admin_set_level', async () => {

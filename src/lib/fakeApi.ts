@@ -65,9 +65,9 @@ export const fakeApi: Api = {
     me = id;
     localStorage.setItem('fake.me', id);
   },
-  async updateProfile(nickname, icon) {
+  async updateProfile(nickname, icon, level) {
     const p = players.find((x) => x.id === me);
-    if (p) Object.assign(p, { nickname }, icon && { photo_path: icon });
+    if (p) Object.assign(p, { nickname }, icon && { photo_path: icon }, level !== undefined && { level });
   },
   feed: (limit) => delay(feed.slice(0, limit ?? feed.length)),
   async respond(id, accept) {

@@ -9,20 +9,20 @@ import Avatar from '../components/Avatar';
 export function ProfileForm({
   initialNickname = '',
   initialIcon = null,
+  initialLevel = null,
   requireIcon,
-  chooseLevel,
   submitLabel,
   onSubmit,
 }: {
   initialNickname?: string;
   initialIcon?: string | null;
+  initialLevel?: number | null;
   requireIcon: boolean;
-  chooseLevel: boolean;
   submitLabel: string;
   onSubmit: (nickname: string, icon: string | null, level: number | null) => Promise<void>;
 }) {
   const [nickname, setNickname] = useState(initialNickname);
-  const [level, setLevel] = useState<number | null>(null);
+  const [level, setLevel] = useState<number | null>(initialLevel);
   const [icon, setIcon] = useState<string | null>(iconOf(initialIcon) ? initialIcon : null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -39,7 +39,7 @@ export function ProfileForm({
     }
   }
 
-  const ready = nickname.trim().length >= 2 && (!requireIcon || icon !== null) && (!chooseLevel || level !== null);
+  const ready = nickname.trim().length >= 2 && (!requireIcon || icon !== null) && level !== null;
   return (
     <form onSubmit={submit} className="stack">
       <fieldset className="icons">
@@ -62,19 +62,15 @@ export function ProfileForm({
         <span>Nickname</span>
         <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={20} autoComplete="off" />
       </label>
-      {chooseLevel ? (
-        <fieldset className="levels">
-          <legend>Il tuo livello</legend>
-          {LEVELS.map((l) => (
-            <label key={l.id} className={`level-option${level === l.id ? ' selected' : ''}`}>
-              <input type="radio" name="level" value={l.id} checked={level === l.id} onChange={() => setLevel(l.id)} />
-              <span>{`${l.icon} ${l.name}`}</span>
-            </label>
-          ))}
-        </fieldset>
-      ) : (
-        <p className="note">Il livello lo cambia l'admin.</p>
-      )}
+      <fieldset className="levels">
+        <legend>Il tuo livello</legend>
+        {LEVELS.map((l) => (
+          <label key={l.id} className={`level-option${level === l.id ? ' selected' : ''}`}>
+            <input type="radio" name="level" value={l.id} checked={level === l.id} onChange={() => setLevel(l.id)} />
+            <span>{`${l.icon} ${l.name}`}</span>
+          </label>
+        ))}
+      </fieldset>
       {error && <p className="error">{error}</p>}
       <button className="btn primary" disabled={busy || !ready}>
         {submitLabel}
@@ -134,7 +130,6 @@ export default function ProfileSetup({ onDone }: { onDone: () => void }) {
       </p>
       <ProfileForm
         requireIcon
-        chooseLevel
         submitLabel="Entra in squadra"
         onSubmit={async (nickname, icon, level) => {
           await api.createPlayer(nickname, icon!, level!);
