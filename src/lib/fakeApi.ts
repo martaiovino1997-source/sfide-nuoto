@@ -1,5 +1,6 @@
 // Dati finti in memoria per provare l'interfaccia senza Supabase (VITE_FAKE_API=1).
 import type { Api, BetRow, FeedRow, Player } from './types';
+import { ICONS } from './icons';
 
 const COLORS = ['#ef5350', '#ab47bc', '#5c6bc0', '#26a69a', '#ffa726', '#8d6e63', '#29b6f6'];
 const svg = (name: string, i: number) =>
@@ -11,7 +12,7 @@ const svg = (name: string, i: number) =>
 const players: Player[] = ['Squalo', 'Tritone', 'Orca', 'Delfina', 'Murena', 'Razza', 'Medusa'].map((n, i) => ({
   id: `p${i}`,
   nickname: n,
-  photo_path: `p${i}`,
+  photo_path: `icon:${ICONS[(i * 5) % ICONS.length].id}`,
   level: [3, 1, 2, 0, 1, 2, 0][i],
 }));
 const lvl = (id: string) => players.find((p) => p.id === id)!.level;
@@ -24,8 +25,8 @@ function row(id: string, week: string, a: string, b: string, status: FeedRow['st
   return {
     id, week_start: week, status, created_at: at, confirmed_at: null, completed_at: status === 'completed' ? at : null,
     entered_by_nickname: status === 'completed' ? 'Orca' : null,
-    p1_slot_id: `${id}a`, p1_id: a, p1_nickname: nick(a), p1_photo: a, p1_response: status === 'pending' ? 'pending' : 'accepted', p1_time_cs: ta, p1_level: lvl(a),
-    p2_slot_id: `${id}b`, p2_id: b, p2_nickname: nick(b), p2_photo: b, p2_response: status === 'pending' ? 'pending' : 'accepted', p2_time_cs: tb, p2_level: lvl(b),
+    p1_slot_id: `${id}a`, p1_id: a, p1_nickname: nick(a), p1_photo: players.find((p) => p.id === a)!.photo_path, p1_response: status === 'pending' ? 'pending' : 'accepted', p1_time_cs: ta, p1_level: lvl(a),
+    p2_slot_id: `${id}b`, p2_id: b, p2_nickname: nick(b), p2_photo: players.find((p) => p.id === b)!.photo_path, p2_response: status === 'pending' ? 'pending' : 'accepted', p2_time_cs: tb, p2_level: lvl(b),
   };
 }
 const feed: FeedRow[] = [
@@ -53,9 +54,9 @@ export const fakeApi: Api = {
   isMember: () => delay(member),
   myPlayerId: () => delay(me),
   listPlayers: () => delay([...players]),
-  async createPlayer(nickname, _photo, level) {
+  async createPlayer(nickname, icon, level) {
     const id = `p${players.length}`;
-    players.push({ id, nickname, photo_path: id, level });
+    players.push({ id, nickname, photo_path: icon, level });
     me = id;
     localStorage.setItem('fake.me', id);
     return delay(id);
@@ -64,9 +65,9 @@ export const fakeApi: Api = {
     me = id;
     localStorage.setItem('fake.me', id);
   },
-  async updateProfile(nickname) {
+  async updateProfile(nickname, icon) {
     const p = players.find((x) => x.id === me);
-    if (p) p.nickname = nickname;
+    if (p) Object.assign(p, { nickname }, icon && { photo_path: icon });
   },
   feed: (limit) => delay(feed.slice(0, limit ?? feed.length)),
   async respond(id, accept) {
@@ -91,7 +92,7 @@ export const fakeApi: Api = {
   standingsFastest: () =>
     delay(
       [
-        { player_id: 'p0', nickname: 'Squalo', photo_path: 'p0', level: 3, best_cs: 2950, rank: 1 },
+        { player_id: 'p0', nickname: 'Squalo', photo_path: players[0].photo_path, level: 3, best_cs: 2950, rank: 1 },
         { player_id: 'p2', nickname: 'Orca', photo_path: 'p2', level: 2, best_cs: 3012, rank: 2 },
         { player_id: 'p3', nickname: 'Delfina', photo_path: 'p3', level: 0, best_cs: 3088, rank: 3 },
         { player_id: 'p5', nickname: 'Razza', photo_path: 'p5', level: 2, best_cs: 3105, rank: 4 },

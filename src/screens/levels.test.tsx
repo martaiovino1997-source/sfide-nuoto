@@ -46,7 +46,7 @@ test('team shows levels and no level choice when editing', async () => {
   render(<Team me="a" />);
   expect(await screen.findByText('🚃 104')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Modifica il mio profilo' }));
-  expect(screen.queryByRole('radio', { name: /Intercity/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('radio', { name: '🚄 Intercity' })).not.toBeInTheDocument();
   expect(screen.getByText(/Il livello lo cambia l'admin/)).toBeInTheDocument();
 });
 

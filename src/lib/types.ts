@@ -81,9 +81,9 @@ export interface Api {
   isMember(): Promise<boolean>;
   myPlayerId(): Promise<string | null>;
   listPlayers(): Promise<Player[]>;
-  createPlayer(nickname: string, photo: Blob, level: number): Promise<string>;
+  createPlayer(nickname: string, icon: string, level: number): Promise<string>;
   claimPlayer(id: string): Promise<void>;
-  updateProfile(nickname: string, photo?: Blob): Promise<void>;
+  updateProfile(nickname: string, icon?: string): Promise<void>;
   feed(limit?: number): Promise<FeedRow[]>;
   respond(challengeId: string, accept: boolean): Promise<void>;
   submitTimes(challengeId: string, time1: number, time2: number): Promise<void>;

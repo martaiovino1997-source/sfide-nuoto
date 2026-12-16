@@ -37,11 +37,12 @@ export default function Team({ me }: { me: string }) {
           <h2>Il mio profilo</h2>
           <ProfileForm
             initialNickname={mine.nickname}
-            requirePhoto={false}
+            initialIcon={mine.photo_path}
+            requireIcon={false}
             chooseLevel={false}
             submitLabel="Salva"
-            onSubmit={async (nickname, photo) => {
-              await api.updateProfile(nickname, photo ?? undefined);
+            onSubmit={async (nickname, icon) => {
+              await api.updateProfile(nickname, icon ?? undefined);
               setEditing(false);
               await load();
             }}

@@ -3,7 +3,7 @@
 Ti servono circa 30–40 minuti, una volta sola. Tutto è gratis.
 Userai due servizi:
 
-- **Supabase** conserva profili, foto, sfide e classifiche, e fa partire l'estrazione a sorpresa.
+- **Supabase** conserva profili, sfide e classifiche, e fa partire l'estrazione a sorpresa.
 - **GitHub** conserva il codice e pubblica l'app (GitHub Pages) su un indirizzo web da mandare nel gruppo WhatsApp.
 
 ---
@@ -102,7 +102,7 @@ Messaggio pronto per il gruppo:
 > 1. Apri questo link dal telefono: https://TUO-NOME-GITHUB.github.io/sfide-nuoto/
 > 2. Aggiungila alla schermata Home (l'app ti spiega come)
 > 3. Codice squadra: **DELFINI24**
-> 4. Metti foto e nickname, e attiva le notifiche da "Squadra" 🔔
+> 4. Scegli la tua icona e il nickname, e attiva le notifiche da "Squadra" 🔔
 
 ---
 

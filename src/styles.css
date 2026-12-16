@@ -55,12 +55,6 @@ button { font: inherit; }
 .avatar { border-radius: 50%; object-fit: cover; background: var(--sky); flex: none; border: 3px solid var(--white); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
 .avatar-empty { display: inline-flex; align-items: center; justify-content: center; color: var(--white); font-weight: 800; }
 
-.photo-pick { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; align-self: center; }
-.photo-pick img, .photo-pick > span:first-child {
-  width: 128px; height: 128px; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center;
-  background: var(--white); border: 3px dashed var(--sky); font-size: 44px;
-}
-.photo-pick-label { color: var(--deep); font-weight: 600; }
 
 .list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .row {
@@ -156,3 +150,13 @@ select { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid #c9
 .bet-list li { display: flex; justify-content: space-between; gap: 8px; }
 .state.lost { color: var(--danger); }
 .tabs button { font-size: .85rem; padding: 10px 4px; }
+
+.avatar-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; background: var(--foam); line-height: 1; }
+.avatar-extra { position: absolute; right: -2px; bottom: -2px; font-size: .45em; }
+.icons { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.icons legend { font-weight: 600; color: var(--deep); margin-bottom: 6px; text-align: left; }
+.icon-option { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; font-size: 34px; background: var(--white); border: 2px solid #c9dbef; border-radius: 14px; cursor: pointer; }
+.icon-option .avatar-extra { right: 6px; bottom: 4px; font-size: 16px; }
+.icon-option input { position: absolute; opacity: 0; pointer-events: none; }
+.icon-option.selected { border-color: var(--deep); background: #e3eefc; }
+.icon-option:has(input:focus-visible) { outline: 3px solid var(--sky); }

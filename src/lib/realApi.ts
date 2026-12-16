@@ -16,13 +16,6 @@ async function select<T>(view: string, order?: { column: string; ascending: bool
   return data as T[];
 }
 
-async function uploadPhoto(photo: Blob): Promise<string> {
-  const path = `${crypto.randomUUID()}.jpg`;
-  const { error } = await supabase.storage.from('photos').upload(path, photo, { contentType: 'image/jpeg' });
-  if (error) throw new Error('Caricamento della foto non riuscito');
-  return path;
-}
-
 const urlCache = new Map<string, { url: string; until: number }>();
 
 export const realApi: Api = {
@@ -37,14 +30,11 @@ export const realApi: Api = {
   isMember: () => rpc<boolean>('is_member'),
   myPlayerId: () => rpc<string | null>('my_player_id'),
   listPlayers: () => select<Player>('players', { column: 'nickname', ascending: true }),
-  async createPlayer(nickname, photo, level) {
-    const path = await uploadPhoto(photo);
-    return rpc<string>('create_player', { p_nickname: nickname, p_photo_path: path, p_level: level });
-  },
+  createPlayer: (nickname, icon, level) =>
+    rpc<string>('create_player', { p_nickname: nickname, p_photo_path: icon, p_level: level }),
   claimPlayer: (id) => rpc('claim_player', { p_player_id: id }),
-  async updateProfile(nickname, photo) {
-    const path = photo ? await uploadPhoto(photo) : null;
-    await rpc('update_profile', { p_nickname: nickname, p_photo_path: path });
+  async updateProfile(nickname, icon) {
+    await rpc('update_profile', { p_nickname: nickname, p_photo_path: icon ?? null });
   },
   feed: (limit) => select<FeedRow>('challenge_feed', { column: 'created_at', ascending: false }, limit),
   respond: (id, accept) => rpc('respond', { p_challenge_id: id, p_accept: accept }),
