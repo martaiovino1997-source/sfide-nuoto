@@ -57,13 +57,6 @@ export default function Guide({ onDone }: { onDone?: () => void }) {
           ha sbagliato. Con un pareggio, o se uno sfidante viene sostituito, le puntate tornano indietro.
         </p>
       </section>
-      <section className="card">
-        <h2>🔒 Niente dati personali</h2>
-        <p>
-          Usa un soprannome e scegli un'icona: niente nome e cognome, niente foto. Vede tutto solo chi ha il codice
-          squadra.
-        </p>
-      </section>
       {onDone && (
         <button className="btn primary" onClick={onDone}>
           Ho capito, iniziamo!
