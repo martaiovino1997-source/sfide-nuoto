@@ -160,3 +160,6 @@ select { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid #c9
 .icon-option input { position: absolute; opacity: 0; pointer-events: none; }
 .icon-option.selected { border-color: var(--deep); background: #e3eefc; }
 .icon-option:has(input:focus-visible) { outline: 3px solid var(--sky); }
+.guide { display: flex; flex-direction: column; gap: 12px; }
+.guide .card { gap: 6px; }
+.guide p { margin: 0; line-height: 1.45; }

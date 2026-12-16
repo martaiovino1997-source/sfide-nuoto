@@ -1,10 +1,11 @@
-export type Tab = 'home' | 'standings' | 'archive' | 'team';
+export type Tab = 'home' | 'standings' | 'archive' | 'team' | 'guide';
 
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: 'home', icon: '🏊', label: 'Sfida' },
   { id: 'standings', icon: '🏆', label: 'Classifiche' },
   { id: 'archive', icon: '📜', label: 'Archivio' },
   { id: 'team', icon: '👥', label: 'Squadra' },
+  { id: 'guide', icon: '📖', label: 'Regole' },
 ];
 
 export default function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
