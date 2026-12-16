@@ -77,7 +77,7 @@ export default function Standings({ me }: { me: string }) {
       )}
       {tab === 'coins' && (
         <>
-          <p className="note">Bracciate 🪙 vinte con le scommesse (solo per gioco!)</p>
+          <p className="note">Bracciate 🪙 vinte con le scommesse</p>
           <ul className="list" style={{ listStyle: 'none', padding: 0 }}>
             {coins.map((r) => (
               <li key={r.player_id} className={`row${r.player_id === me ? ' me' : ''}`}>
