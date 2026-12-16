@@ -30,7 +30,7 @@ export const realApi: Api = {
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
       const { error } = await supabase.auth.signInAnonymously();
-      if (error) throw new Error('Connessione non riuscita, riprova');
+      if (error) throw new Error(`Connessione non riuscita, riprova (${error.message})`);
     }
   },
   joinTeam: (code) => rpc<boolean>('join_team', { p_code: code }),
