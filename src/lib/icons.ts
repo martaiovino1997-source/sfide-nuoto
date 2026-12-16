@@ -1,4 +1,4 @@
-/** Icone del profilo: animali che nuotano e trenini in costume. Nel database si salva "icon:<id>". */
+/** Icone del profilo: animali che nuotano (i treni restano per i livelli). Nel database si salva "icon:<id>". */
 export const ICONS = [
   { id: 'delfino', emoji: '🐬', extra: '🥽', label: 'Delfino' },
   { id: 'squalo', emoji: '🦈', extra: '🥽', label: 'Squalo' },
@@ -12,10 +12,6 @@ export const ICONS = [
   { id: 'coccodrillo', emoji: '🐊', extra: '🧢', label: 'Coccodrillo' },
   { id: 'lontra', emoji: '🦦', extra: '🛟', label: 'Lontra' },
   { id: 'pesce', emoji: '🐠', extra: '🥽', label: 'Pesce' },
-  { id: 'treno-104', emoji: '🚃', extra: '🛟', label: 'Trenino 104' },
-  { id: 'treno-regionale', emoji: '🚆', extra: '🥽', label: 'Trenino Regionale' },
-  { id: 'treno-intercity', emoji: '🚄', extra: '🛟', label: 'Trenino Intercity' },
-  { id: 'treno-frecciarossa', emoji: '🚅', extra: '🥽', label: 'Trenino Freccia Rossa' },
 ] as const;
 
 export type Icon = (typeof ICONS)[number];
